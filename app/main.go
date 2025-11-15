@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strings"
 )
 
 // Ensures gofmt doesn't remove the "fmt" and "os" imports in stage 1 (feel free to remove this!)
@@ -16,7 +17,14 @@ func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 	for scanner.Scan() {
 		text := scanner.Text()
-		fmt.Fprint(os.Stdout, text+": command not found\n")
+
+		args := strings.Split(text, " ")
+		switch args[0] {
+		case "exit":
+			os.Exit(0)
+		default:
+			fmt.Fprint(os.Stdout, text+": command not found\n")
+		}
 
 		fmt.Fprint(os.Stdout, "$ ")
 	}
