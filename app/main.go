@@ -22,6 +22,9 @@ func main() {
 		switch args[0] {
 		case "exit":
 			os.Exit(0)
+		case "echo":
+			rest := strings.Join(args[1:], " ")
+			fmt.Fprint(os.Stdout, rest+"\n")
 		default:
 			fmt.Fprint(os.Stdout, text+": command not found\n")
 		}
