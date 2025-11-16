@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 )
@@ -42,14 +43,19 @@ func main() {
 		args := strings.Split(commandLine, " ")[1:]
 
 		// 使用 map 映射为函数
-		commandFunc, ok := commands[command]
-		if !ok {
-			fmt.Fprint(os.Stdout, command+": command not found"+"\n")
-			fmt.Fprint(os.Stdout, "$ ")
-			continue
+		if commandFunc, findInMap := commands[command]; findInMap {
+			// 若为内部函数，则执行
+			commandFunc(args)
+		} else if _, findInPath := findFileInPath(command); findInPath {
+			// 若为外部程序，则找到并执行
+			output, err := exec.Command(command, args...).CombinedOutput()
+			if err != nil {
+				return
+			}
+			fmt.Fprintln(os.Stdout, string(output))
+		} else {
+			fmt.Fprintln(os.Stdout, command+": command not found")
 		}
-		// 执行
-		commandFunc(args)
 
 		fmt.Fprint(os.Stdout, "$ ")
 	}
@@ -78,7 +84,7 @@ func findFileInPath(base string) (string, bool) {
 // 处理 Echo 命令
 func handleEcho(args []string) {
 	rest := strings.Join(args, " ")
-	fmt.Fprint(os.Stdout, rest+"\n")
+	fmt.Fprintln(os.Stdout, rest)
 }
 
 // 处理 Exit 命令
@@ -89,10 +95,10 @@ func handleExit(args []string) {
 // 处理 type 命令
 func handleType(args []string) {
 	if commands[args[0]] != nil {
-		fmt.Fprint(os.Stdout, args[0]+" is a shell builtin"+"\n")
+		fmt.Fprintln(os.Stdout, args[0]+" is a shell builtin")
 	} else if path, ok := findFileInPath(args[0]); ok {
-		fmt.Fprint(os.Stdout, args[0]+" is "+path+"\n")
+		fmt.Fprintln(os.Stdout, args[0]+" is "+path)
 	} else {
-		fmt.Fprint(os.Stdout, args[0]+": not found"+"\n")
+		fmt.Fprintln(os.Stdout, args[0]+": not found")
 	}
 }
