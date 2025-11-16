@@ -119,9 +119,14 @@ func NewStateMachine() *StateMachine {
 
 // -------------只读接口-----------------
 
-// State 获取当前状态
-func (sm *StateMachine) State() int {
+// Curr 获取当前状态
+func (sm *StateMachine) Curr() int {
 	return sm.curr
+}
+
+// Prev 获取上一状态
+func (sm *StateMachine) Prev() int {
+	return sm.prev
 }
 
 // String 获取当前缓冲区内字符串
@@ -215,7 +220,7 @@ func parsingCommand(s string) []string {
 	)
 
 	for _, ch := range s {
-		switch sm.State() {
+		switch sm.Curr() {
 		case StNormal:
 			switch ch {
 			// 遇到单引号
@@ -275,13 +280,21 @@ func parsingCommand(s string) []string {
 			}
 
 		case StEscape:
-			switch ch {
-			case '"', '\\':
+			if sm.prev == StInDoubleQuote {
+				// 如果是在双引号内进行转义
+				switch ch {
+				case '"':
+					sm.Back().Write('"')
+				case '\\':
+					sm.Back().Write('\\')
+				default:
+					sm.Back().Write(ch) // 其他字符原样输出
+				}
+			} else {
+				// 非双引号状态下的转义，暂时统一原样输出
 				sm.Back().Write(ch)
-			default:
-				// 若反斜杠后跟的不是可转义字符，则不进行转义
-				sm.Back().Write('\\').Write(ch)
 			}
+
 		}
 	}
 
