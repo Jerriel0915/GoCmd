@@ -4,10 +4,11 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
-type cmdFunc func(args []string) bool
+type cmdFunc func(args []string)
 
 var commands map[string]cmdFunc
 
@@ -40,39 +41,58 @@ func main() {
 		// 后续的为参数, 如原串不包含更多空格则返回空切片
 		args := strings.Split(commandLine, " ")[1:]
 
-		// 使用 map 映射函数
+		// 使用 map 映射为函数
 		commandFunc, ok := commands[command]
 		if !ok {
 			fmt.Fprint(os.Stdout, command+": command not found"+"\n")
 			fmt.Fprint(os.Stdout, "$ ")
 			continue
 		}
-		if !commandFunc(args) {
-			os.Exit(0)
-		}
+		// 执行
+		commandFunc(args)
 
 		fmt.Fprint(os.Stdout, "$ ")
 	}
 }
 
+// ================== 工具类函数 ===================
+// 查找系统变量 Path 中的文件，并确认信息
+func findFileInPath(base string) (string, bool) {
+	// 获取 Path 并按照系统文件列表分隔符分割
+	paths := strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
+	// 遍历
+	for _, path := range paths {
+		// 拼接
+		file := filepath.Join(path, base)
+		if stat, err := os.Stat(file); err == nil {
+			// 如果为可执行文件，则返回
+			if stat.Mode().Perm()&0111 != 0 {
+				return file, true
+			}
+		}
+	}
+	return "", false
+}
+
+// ================== 命令处理函数 ===================
 // 处理 Echo 命令
-func handleEcho(args []string) bool {
+func handleEcho(args []string) {
 	rest := strings.Join(args, " ")
 	fmt.Fprint(os.Stdout, rest+"\n")
-	return true
 }
 
 // 处理 Exit 命令
-func handleExit(args []string) bool {
-	return false
+func handleExit(args []string) {
+	os.Exit(0)
 }
 
 // 处理 type 命令
-func handleType(args []string) bool {
+func handleType(args []string) {
 	if commands[args[0]] != nil {
 		fmt.Fprint(os.Stdout, args[0]+" is a shell builtin"+"\n")
+	} else if path, ok := findFileInPath(args[0]); ok {
+		fmt.Fprint(os.Stdout, args[0]+" is "+path+"\n")
 	} else {
 		fmt.Fprint(os.Stdout, args[0]+": not found"+"\n")
 	}
-	return true
 }
