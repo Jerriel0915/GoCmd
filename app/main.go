@@ -97,8 +97,9 @@ func findFileInPath(base string) (string, bool) {
 }
 
 const (
-	stNormal        = iota // 单引号与双引号外
-	stInSingleQuote        // 单引号与双引号内
+	stNormal        = iota // 初始状态
+	stInSingleQuote        // 单引号内
+	stInDoubleQuote        // 双引号内
 	stGap                  // 已结束一个参数，准备处理空白
 )
 
@@ -119,9 +120,11 @@ func parsingCommand(s string) []string {
 		case stNormal:
 			switch ch {
 			// 遇到单引号
-			case '\'', '"':
+			case '\'':
 				state = stInSingleQuote
-
+			// 遇到双引号
+			case '"':
+				state = stInDoubleQuote
 			// 遇到空格，刷新参数
 			case ' ', '\t':
 				if builder.Len() > 0 {
@@ -130,32 +133,37 @@ func parsingCommand(s string) []string {
 				}
 				// 切换<处理空格>
 				state = stGap
-
 			// 其他情况
 			default:
 				builder.WriteRune(ch)
-
 			}
 
 		case stInSingleQuote:
 			switch ch {
 			// 遇到下一个单引号，闭合，切换<正常>
-			case '\'', '"':
+			case '\'':
 				state = stNormal
-
 			default:
 				builder.WriteRune(ch)
+			}
 
+		case stInDoubleQuote:
+			switch ch {
+			// 遇到下一个双引号，闭合，切换<正常>
+			case '"':
+				state = stNormal
+			default:
+				builder.WriteRune(ch)
 			}
 
 		case stGap:
 			switch ch {
-			case '\'', '"':
+			case '\'':
 				state = stInSingleQuote
-
+			case '"':
+				state = stInDoubleQuote
 			case ' ', '\t':
 				// 保持此状态
-
 			default:
 				builder.WriteRune(ch)
 				state = stNormal
