@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -15,11 +16,13 @@ var commands map[string]cmdFunc
 
 // 初始化
 func init() {
+	// 注册函数
 	commands = map[string]cmdFunc{
 		"echo": handleEcho,
 		"exit": handleExit,
 		"type": handleType,
 		"pwd":  handlePwd,
+		"cd":   handleCd,
 	}
 }
 
@@ -106,9 +109,27 @@ func handleType(args []string) {
 
 // 处理 pwd 命令
 func handlePwd(args []string) {
+	// 获取工作路径
 	dir, err := os.Getwd()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 	}
 	fmt.Fprintln(os.Stdout, dir)
+}
+
+// 处理 cd 命令
+func handleCd(args []string) {
+	path := args[0]
+	// 目标目录为空则返回
+	if path == "" {
+		return
+	}
+	_, err := os.Open(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			fmt.Fprintln(os.Stdout, "cd: "+path+": No such file or directory")
+		}
+		return
+	}
+	os.Chdir(path)
 }
