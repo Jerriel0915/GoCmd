@@ -283,12 +283,10 @@ func parsingCommand(s string) []string {
 			if sm.prev == StInDoubleQuote {
 				// 如果是在双引号内进行转义
 				switch ch {
-				case '"':
-					sm.Back().Write('"')
-				case '\\':
-					sm.Back().Write('\\')
+				case '"', '\\':
+					sm.Back().Write(ch)
 				default:
-					sm.Back().Write(ch) // 其他字符原样输出
+					sm.Back().Write('\\').Write(ch) // 其他字符原样输出
 				}
 			} else {
 				// 非双引号状态下的转义，暂时统一原样输出
