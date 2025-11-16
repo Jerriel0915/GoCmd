@@ -52,7 +52,7 @@ func main() {
 			if err != nil {
 				return
 			}
-			fmt.Fprintln(os.Stdout, string(output))
+			fmt.Fprint(os.Stdout, string(output))
 		} else {
 			fmt.Fprintln(os.Stdout, command+": command not found")
 		}
