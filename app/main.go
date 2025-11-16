@@ -19,6 +19,7 @@ func init() {
 		"echo": handleEcho,
 		"exit": handleExit,
 		"type": handleType,
+		"pwd":  handlePwd,
 	}
 }
 
@@ -101,4 +102,13 @@ func handleType(args []string) {
 	} else {
 		fmt.Fprintln(os.Stdout, args[0]+": not found")
 	}
+}
+
+// 处理 pwd 命令
+func handlePwd(args []string) {
+	dir, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+	}
+	fmt.Fprintln(os.Stdout, dir)
 }
