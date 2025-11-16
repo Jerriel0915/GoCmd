@@ -97,8 +97,8 @@ func findFileInPath(base string) (string, bool) {
 }
 
 const (
-	stNormal        = iota // 单引号外
-	stInSingleQuote        // 单引号内
+	stNormal        = iota // 单引号与双引号外
+	stInSingleQuote        // 单引号与双引号内
 	stGap                  // 已结束一个参数，准备处理空白
 )
 
@@ -119,7 +119,7 @@ func parsingCommand(s string) []string {
 		case stNormal:
 			switch ch {
 			// 遇到单引号
-			case '\'':
+			case '\'', '"':
 				state = stInSingleQuote
 
 			// 遇到空格，刷新参数
@@ -140,7 +140,7 @@ func parsingCommand(s string) []string {
 		case stInSingleQuote:
 			switch ch {
 			// 遇到下一个单引号，闭合，切换<正常>
-			case '\'':
+			case '\'', '"':
 				state = stNormal
 
 			default:
@@ -150,7 +150,7 @@ func parsingCommand(s string) []string {
 
 		case stGap:
 			switch ch {
-			case '\'':
+			case '\'', '"':
 				state = stInSingleQuote
 
 			case ' ', '\t':
