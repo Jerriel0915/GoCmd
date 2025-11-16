@@ -24,11 +24,12 @@ func init() {
 		"pwd":  handlePwd,
 		"cd":   handleCd,
 	}
+
+	fmt.Fprint(os.Stdout, "$ ")
 }
 
+// 主程序
 func main() {
-	fmt.Fprint(os.Stdout, "$ ")
-
 	scanner := bufio.NewScanner(os.Stdin)
 	for scanner.Scan() {
 		// 读取一行命令
@@ -124,7 +125,14 @@ func handleCd(args []string) {
 	if path == "" {
 		return
 	}
-	_, err := os.Open(path)
+	// 切换到主目录
+	if path == "~" {
+		path = os.Getenv("HOME")
+	}
+	// 转化为绝对路径
+	absPath, _ := filepath.Abs(path)
+
+	_, err := os.Open(absPath)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			fmt.Fprintln(os.Stdout, "cd: "+path+": No such file or directory")
