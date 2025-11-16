@@ -176,7 +176,7 @@ func parsingCommand(s string) []string {
 // ================== 命令处理函数 ===================
 // 处理 Echo 命令
 func handleEcho(args []string) {
-	rest := strings.Join(args, "")
+	rest := strings.Join(args, " ")
 	fmt.Fprintln(os.Stdout, rest)
 }
 
