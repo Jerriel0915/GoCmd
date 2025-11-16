@@ -174,7 +174,7 @@ func (sm *StateMachine) EnterEscape() *StateMachine {
 	return sm
 }
 
-// Back 从转义状态返回
+// Back 从转义状态返回上一状态
 func (sm *StateMachine) Back() *StateMachine {
 	if sm.curr == StEscape {
 		sm.prev, sm.curr = sm.curr, sm.prev
@@ -253,6 +253,8 @@ func parsingCommand(s string) []string {
 			// 遇到下一个双引号，闭合，切换<正常>
 			case '"':
 				sm.CloseQuote()
+			case '\\':
+				sm.EnterEscape()
 			default:
 				sm.Write(ch)
 			}
