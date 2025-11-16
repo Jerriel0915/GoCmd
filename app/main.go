@@ -275,7 +275,13 @@ func parsingCommand(s string) []string {
 			}
 
 		case StEscape:
-			sm.Back().Write(ch)
+			switch ch {
+			case '"', '\\':
+				sm.Back().Write(ch)
+			default:
+				// 若反斜杠后跟的不是可转义字符，则不进行转义
+				sm.Back().Write('\\').Write(ch)
+			}
 		}
 	}
 
