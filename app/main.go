@@ -34,18 +34,29 @@ func main() {
 	for scanner.Scan() {
 		// 读取一行命令
 		commandLine := scanner.Text()
-
+		// 处理前后空格
+		commandLine = strings.TrimSpace(commandLine)
 		// 空命令行不做处理
 		if commandLine == "" {
 			fmt.Fprint(os.Stdout, "$ ")
 			continue
 		}
 
-		// 将命令行按空格分割
-		// 第 0 个分割后的串为命令
-		command := strings.Split(commandLine, " ")[0]
-		// 后续的为参数, 如原串不包含更多空格则返回空切片
-		args := strings.Split(commandLine, " ")[1:]
+		command := commandLine // 命令串
+		rest := ""             // 后续串
+		// 查找第一个空格位置
+		index := strings.Index(commandLine, " ")
+		if index == -1 {
+			// 无空格，输入串作为命令串
+			command = commandLine
+		} else {
+			// 将第一个空格前的串作为命令串
+			command = commandLine[:index]
+			// 剩余串
+			rest = commandLine[index+1:]
+		}
+		// 解析剩余串
+		args := parsingCommand(rest)
 
 		// 使用 map 映射为函数
 		if commandFunc, findInMap := commands[command]; findInMap {
@@ -85,10 +96,87 @@ func findFileInPath(base string) (string, bool) {
 	return "", false
 }
 
+const (
+	stNormal        = iota // 单引号外
+	stInSingleQuote        // 单引号内
+	stGap                  // 已结束一个参数，准备处理空白
+)
+
+// 解析器
+func parsingCommand(s string) []string {
+	if len(s) == 0 {
+		return nil
+	}
+	var (
+		args    []string            // 解析后的参数
+		builder = strings.Builder{} // 拼接器
+		state   = stNormal          // 当前状态
+	)
+
+	// 有限状态机
+	for _, ch := range s {
+		switch state {
+		case stNormal:
+			switch ch {
+			// 遇到单引号
+			case '\'':
+				state = stInSingleQuote
+
+			// 遇到空格，刷新参数
+			case ' ', '\t':
+				if builder.Len() > 0 {
+					args = append(args, builder.String())
+					builder.Reset()
+				}
+				// 切换<处理空格>
+				state = stGap
+
+			// 其他情况
+			default:
+				builder.WriteRune(ch)
+
+			}
+
+		case stInSingleQuote:
+			switch ch {
+			// 遇到下一个单引号，闭合，切换<正常>
+			case '\'':
+				state = stNormal
+
+			default:
+				builder.WriteRune(ch)
+
+			}
+
+		case stGap:
+			switch ch {
+			case '\'':
+				state = stInSingleQuote
+
+			case ' ', '\t':
+				// 保持此状态
+
+			default:
+				builder.WriteRune(ch)
+				state = stNormal
+
+			}
+		}
+	}
+
+	// EOF 处理
+	if builder.Len() > 0 {
+		args = append(args, builder.String())
+		builder.Reset()
+	}
+
+	return args
+}
+
 // ================== 命令处理函数 ===================
 // 处理 Echo 命令
 func handleEcho(args []string) {
-	rest := strings.Join(args, " ")
+	rest := strings.Join(args, "")
 	fmt.Fprintln(os.Stdout, rest)
 }
 
