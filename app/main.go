@@ -42,21 +42,9 @@ func main() {
 			continue
 		}
 
-		command := commandLine // 命令串
-		rest := ""             // 后续串
-		// 查找第一个空格位置
-		index := strings.Index(commandLine, " ")
-		if index == -1 {
-			// 无空格，输入串作为命令串
-			command = commandLine
-		} else {
-			// 将第一个空格前的串作为命令串
-			command = commandLine[:index]
-			// 剩余串
-			rest = commandLine[index+1:]
-		}
-		// 解析剩余串
-		args := parsingCommand(rest)
+		args := parsingCommand(commandLine)
+		command := args[0]
+		args = args[1:]
 
 		// 使用 map 映射为函数
 		if commandFunc, findInMap := commands[command]; findInMap {
