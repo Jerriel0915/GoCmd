@@ -66,6 +66,8 @@ func main() {
 					return
 				}
 				os.Stdout = stdoutFile
+				args = args[:i]
+				break
 			}
 		}
 
