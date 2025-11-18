@@ -28,11 +28,11 @@ func init() {
 	fmt.Fprint(os.Stdout, "$ ")
 }
 
-// 主程序
+// ================== 主程序 REPL ===================
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 	for scanner.Scan() {
-		// 读取一行命令
+		//-------------输入-----------------
 		commandLine := scanner.Text()
 		// 处理前后空格
 		commandLine = strings.TrimSpace(commandLine)
@@ -42,9 +42,32 @@ func main() {
 			continue
 		}
 
+		//-------------输入解析处理-----------------
 		args := parsingCommand(commandLine)
 		command := args[0]
 		args = args[1:]
+
+		//-------------处理重定向-----------------
+		var (
+			originalStdout = os.Stdout
+			//originalStderr = os.Stderr
+			//originalStdin = os.Stdin
+			stdoutFile *os.File
+			//stderrFile *os.File
+			//stdinFile *os.File
+		)
+
+		var err error
+		for i, arg := range args {
+			if (arg == ">" || arg == "1>") && i+1 < len(args) {
+				stdoutFile, err = os.OpenFile(args[i+1], os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0666)
+				if err != nil {
+					fmt.Fprintf(os.Stderr, "Error creating or opening file: %s, err: %v\n", args[i+1], err)
+					return
+				}
+				os.Stdout = stdoutFile
+			}
+		}
 
 		// 使用 map 映射为函数
 		if commandFunc, findInMap := commands[command]; findInMap {
@@ -59,6 +82,12 @@ func main() {
 			fmt.Fprint(os.Stdout, string(output))
 		} else {
 			fmt.Fprintln(os.Stdout, command+": command not found")
+		}
+
+		// 关闭资源
+		if stdoutFile != nil {
+			stdoutFile.Close()
+			os.Stdout = originalStdout
 		}
 
 		fmt.Fprint(os.Stdout, "$ ")
@@ -285,6 +314,10 @@ func parsingCommand(s string) []string {
 	}
 
 	// EOF 处理
+	if sm.Curr() == StEscape {
+		// 处理末尾反斜杠
+		sm.Write('\\')
+	}
 	if sm.Len() > 0 {
 		args = append(args, sm.String())
 		sm.Reset()
@@ -347,5 +380,8 @@ func handleCd(args []string) {
 		}
 		return
 	}
-	os.Chdir(path)
+	err = os.Chdir(path)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Can not change dir to %s, err: %v", path, err)
+	}
 }
