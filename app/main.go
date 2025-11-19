@@ -61,7 +61,7 @@ func main() {
 		for i := range args {
 			if i+1 < len(args) {
 				switch args[i] {
-				case ">", "1>", "1>>", ">>":
+				case ">", "1>":
 					stdoutFile, err = os.OpenFile(args[i+1], os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0666)
 					if err != nil {
 						fmt.Fprintf(os.Stderr, "Error creating or opening file: %s, err: %v\n", args[i+1], err)
@@ -70,8 +70,26 @@ func main() {
 					os.Stdout = stdoutFile
 					args = args[:i]
 					break
-				case "2>", "2>>":
+				case "1>>", ">>":
+					stdoutFile, err = os.OpenFile(args[i+1], os.O_RDWR|os.O_CREATE|os.O_APPEND, 0666)
+					if err != nil {
+						fmt.Fprintf(os.Stderr, "Error creating or opening file: %s, err: %v\n", args[i+1], err)
+						return
+					}
+					os.Stdout = stdoutFile
+					args = args[:i]
+					break
+				case "2>":
 					stderrFile, err = os.OpenFile(args[i+1], os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0666)
+					if err != nil {
+						fmt.Fprintf(os.Stderr, "Error creating or opening file: %s, err: %v\n", args[i+1], err)
+						return
+					}
+					os.Stderr = stderrFile
+					args = args[:i]
+					break
+				case "2>>":
+					stderrFile, err = os.OpenFile(args[i+1], os.O_RDWR|os.O_CREATE|os.O_APPEND, 0666)
 					if err != nil {
 						fmt.Fprintf(os.Stderr, "Error creating or opening file: %s, err: %v\n", args[i+1], err)
 						return
