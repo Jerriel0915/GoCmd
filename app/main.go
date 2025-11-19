@@ -77,11 +77,11 @@ func main() {
 			commandFunc(args)
 		} else if _, findInPath := findFileInPath(command); findInPath {
 			// 若为外部程序，则找到并执行
-			output, err := exec.Command(command, args...).CombinedOutput()
-			if err != nil {
-				fmt.Fprintf(os.Stderr, "Error executing command: %s, err: %v\n", command, err)
-			}
+			output, _ := exec.Command(command, args...).CombinedOutput()
 			fmt.Fprint(os.Stdout, string(output))
+			//if err != nil {
+			//	fmt.Fprintf(os.Stderr, "Error executing command: %s, err: %v\n", command, err)
+			//}
 		} else {
 			fmt.Fprintln(os.Stdout, command+": command not found")
 		}
