@@ -58,7 +58,7 @@ func main() {
 		)
 
 		var err error
-		for i, arg := range args {
+		for i := range args {
 			if i+1 < len(args) {
 				switch args[i] {
 				case ">", "1>":
@@ -97,7 +97,11 @@ func main() {
 				cmd.Stdout = os.Stdout
 			}
 			// 错误重定向
-			cmd.Stderr = os.Stderr
+			if stderrFile != nil {
+				cmd.Stderr = stderrFile
+			} else {
+				cmd.Stderr = os.Stderr
+			}
 
 			// 运行指令
 			cmd.Run()
