@@ -79,7 +79,7 @@ func main() {
 			// 若为外部程序，则找到并执行
 			output, err := exec.Command(command, args...).CombinedOutput()
 			if err != nil {
-				return
+				fmt.Fprintf(os.Stderr, "Error executing command: %s, err: %v\n", command, err)
 			}
 			fmt.Fprint(os.Stdout, string(output))
 		} else {
