@@ -1,34 +1,41 @@
-[![progress-banner](https://backend.codecrafters.io/progress/shell/2c376bad-0181-4228-9cd6-2ce3fcf742d2)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# Shell Starter Go Refactoring
 
-This is a starting point for Go solutions to the
-["Build Your Own Shell" Challenge](https://app.codecrafters.io/courses/shell/overview).
+This project has been refactored to improve modularity and maintainability.
 
-In this challenge, you'll build your own POSIX compliant shell that's capable of
-interpreting shell commands, running external programs and builtin commands like
-cd, pwd, echo and more. Along the way, you'll learn about shell command parsing,
-REPLs, builtin commands, and more.
+## Directory Structure
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+The code has been organized into the following structure:
 
-# Passing the first stage
+- **`app/main.go`**: 
+  The entry point of the application. It handles the REPL loop, input reading, and redirection logic.
 
-The entry point for your `shell` implementation is in `app/main.go`. Study and
-uncomment the relevant code, and push your changes to pass the first stage:
+- **`app/internal/command`**: 
+  Contains the command registry and built-in command handlers.
+  - `registry.go` / `command.go`: Defines `CmdFunc`, the `Commands` map, and registers handlers.
+  - Handlers: `HandleEcho`, `HandleExit`, `HandleType`, `HandlePwd`, `HandleCd`.
 
-```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+- **`app/internal/parser`**: 
+  Contains the command line parsing logic.
+  - `parser.go`: Implements the `StateMachine` for parsing arguments with support for quotes and escapes.
+
+- **`app/internal/utils`**: 
+  Contains utility functions.
+  - `path.go`: Implements `FindFileInPath` for locating executables in the system PATH.
+
+## Usage
+
+### Build
+
+```bash
+go build -o shell.exe app/main.go
 ```
 
-Time to move on to the next stage!
+### Run
 
-# Stage 2 & beyond
+```bash
+./shell.exe
+```
 
-Note: This section is for stages 2 and beyond.
+## Dependencies
 
-1. Ensure you have `go (1.24)` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `app/main.go`.
-1. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+Run `go mod tidy` to ensure all dependencies are resolved.
