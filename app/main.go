@@ -12,13 +12,33 @@ import (
 	"github.com/codecrafters-io/shell-starter-go/app/internal/utils"
 )
 
-// ================== 主程序 REPL ===================
-func main() {
-	// init
-	rl, err := readline.New("$ ")
+var (
+	completer readline.AutoCompleter
+	rl        *readline.Instance
+)
+
+func init() {
+	completer = readline.NewPrefixCompleter(
+		readline.PcItem("echo"),
+		readline.PcItem("type"),
+		readline.PcItem("exit"),
+		readline.PcItem("pwd"),
+		readline.PcItem("cd"))
+
+	var err error
+	rl, err = readline.NewEx(&readline.Config{
+		Prompt:          "$",
+		AutoComplete:    completer,
+		InterruptPrompt: "^C",
+		EOFPrompt:       "exit",
+	})
 	if err != nil {
 		panic(err)
 	}
+}
+
+// ================== 主程序 REPL ===================
+func main() {
 	defer rl.Close()
 
 	// 主循环
