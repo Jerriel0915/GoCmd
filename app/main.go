@@ -27,7 +27,7 @@ func init() {
 
 	var err error
 	rl, err = readline.NewEx(&readline.Config{
-		Prompt:          "$",
+		Prompt:          "$ ",
 		AutoComplete:    completer,
 		InterruptPrompt: "^C",
 		EOFPrompt:       "exit",
