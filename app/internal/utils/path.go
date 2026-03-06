@@ -27,5 +27,29 @@ func FindFileInPath(base string) (string, bool) {
 // FindAllInPath 提取系统变量 Path 中的所有文件信息
 func FindAllInPath() []string {
 	// 获取 Path 并按照系统文件列表分隔符分割
-	return strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
+	paths := strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
+	var files []string
+	for _, path := range paths {
+		// 读取目录下的所有文件
+		entries, err := os.ReadDir(path)
+		if err != nil {
+			continue
+		}
+		for _, entry := range entries {
+			// 如果是目录则跳过
+			if entry.IsDir() {
+				continue
+			}
+			// 获取文件信息
+			info, err := entry.Info()
+			if err != nil {
+				continue
+			}
+			// 检查是否为可执行文件
+			if info.Mode().Perm()&0111 != 0 {
+				files = append(files, entry.Name())
+			}
+		}
+	}
+	return files
 }
