@@ -8,27 +8,24 @@ import (
 
 	"github.com/chzyer/readline"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/command"
+	"github.com/codecrafters-io/shell-starter-go/app/internal/completer"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/parser"
 	"github.com/codecrafters-io/shell-starter-go/app/internal/utils"
 )
 
 var (
-	completer readline.AutoCompleter
-	rl        *readline.Instance
+	myCompleter completer.Completer
+	rl          *readline.Instance
 )
 
 func init() {
-	completer = readline.NewPrefixCompleter(
-		readline.PcItem("echo"),
-		readline.PcItem("type"),
-		readline.PcItem("exit"),
-		readline.PcItem("pwd"),
-		readline.PcItem("cd"))
+	commands := [][]rune{[]rune("echo"), []rune("exit"), []rune("cd"), []rune("pwd"), []rune("type")}
+	myCompleter.Init(commands...)
 
 	var err error
 	rl, err = readline.NewEx(&readline.Config{
 		Prompt:          "$ ",
-		AutoComplete:    completer,
+		AutoComplete:    &myCompleter,
 		InterruptPrompt: "^C",
 		EOFPrompt:       "exit",
 	})

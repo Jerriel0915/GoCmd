@@ -11,14 +11,14 @@ func NewTrie() *Trie {
 }
 
 // BatchInsert 批量插入
-func (t *Trie) BatchInsert(words []string) {
+func (t *Trie) BatchInsert(words ...[]rune) {
 	for _, word := range words {
 		t.Insert(word)
 	}
 }
 
 // Insert 插入一个单词
-func (t *Trie) Insert(word string) {
+func (t *Trie) Insert(word []rune) {
 	node := t.root
 	for i := 0; i < len(word); i++ {
 		node = node.setNext(word[i])
@@ -29,8 +29,8 @@ func (t *Trie) Insert(word string) {
 	node.setEnd(true)
 }
 
-// Search 严格匹配单词
-func (t *Trie) Search(word string) bool {
+// Search 匹配单词
+func (t *Trie) Search(word []rune) bool {
 	node := t.root
 	for i := 0; i < len(word); i++ {
 		node = node.findNext(word[i])
@@ -42,7 +42,7 @@ func (t *Trie) Search(word string) bool {
 }
 
 // StartsWith 是否匹配前缀
-func (t *Trie) StartsWith(prefix string) bool {
+func (t *Trie) StartsWith(prefix []rune) bool {
 	node := t.root
 	for i := 0; i < len(prefix); i++ {
 		node = node.findNext(prefix[i])
@@ -53,40 +53,47 @@ func (t *Trie) StartsWith(prefix string) bool {
 	return true
 }
 
-// FindBestMatch 给定前缀寻找最佳匹配
-func (t *Trie) FindBestMatch(prefix string) (string, bool) {
+// FindAllMatch 给定前缀寻找所有的可匹配串
+func (t *Trie) FindAllMatch(prefix []rune) ([][]rune, bool) {
 	node := t.root
 	// 尝试走到 prefix 所在的最后一个节点
-	for i := 0; i < len(prefix); i++ {
+	for _, ch := range prefix {
+		node = node.findNext(ch)
 		if node == nil {
-			return "", false
+			return nil, false
 		}
-		node = node.findNext(prefix[i])
 	}
+
+	var result [][]rune
 	// DFS
-	var result string
-	found := t.dfsFindAny(node, prefix, &result)
-	return result, found
+	t.dfsFindAny(node, append([]rune(nil), prefix...), &result)
+
+	return result, len(result) > 0
 }
 
-// dfsFindAny dfs向下寻找第一个匹配的单词
-func (t *Trie) dfsFindAny(curr *node, currentWord string, result *string) bool {
-	if curr.end {
-		*result = currentWord
-		return true
+// dfsFindAny dfs向下寻找所有可匹配的单词
+func (t *Trie) dfsFindAny(curr *node, path []rune, result *[][]rune) {
+	if curr == nil {
+		return
 	}
 
-	for idx, nextNode := range curr.next {
-		if nextNode != nil {
-			char := byte('a' + idx)
-			return t.dfsFindAny(nextNode, currentWord+string(char), result)
+	if curr.end {
+		temp := make([]rune, len(path))
+		copy(temp, path)
+		*result = append(*result, temp)
+	}
+
+	for i := 0; i < 26; i++ {
+		if curr.next[i] != nil {
+			// 向下递归，拼接当前字符
+			t.dfsFindAny(curr.next[i], append(path, rune('a'+i)), result)
 		}
 	}
-	return false
 }
 
 // node 树节点
 type node struct {
+	// 标记位，标记单词结尾
 	end  bool
 	next [26]*node
 }
@@ -107,7 +114,7 @@ func (node *node) setEnd(end bool) {
 }
 
 // findNext 寻找下一个节点，找不到时返回 nil
-func (node *node) findNext(ch byte) *node {
+func (node *node) findNext(ch rune) *node {
 	if ch < 'a' || ch > 'z' {
 		return nil
 	}
@@ -115,7 +122,7 @@ func (node *node) findNext(ch byte) *node {
 }
 
 // setNext 设置下一节点并返回
-func (node *node) setNext(ch byte) *node {
+func (node *node) setNext(ch rune) *node {
 	if ch < 'a' || ch > 'z' {
 		return nil
 	}

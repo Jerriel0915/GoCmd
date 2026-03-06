@@ -14,7 +14,6 @@ type CmdFunc func(args []string)
 
 var (
 	Commands map[string]CmdFunc
-	trie     *utils.Trie
 )
 
 // 初始化
@@ -27,11 +26,6 @@ func init() {
 		"pwd":  HandlePwd,
 		"cd":   HandleCd,
 	}
-
-	trie = utils.NewTrie()
-	commands := []string{"echo", "exit", "type", "pwd", "cd"}
-	trie.BatchInsert(commands)
-
 }
 
 // ================== 命令处理函数 ===================
