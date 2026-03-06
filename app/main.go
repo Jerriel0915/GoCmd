@@ -19,7 +19,7 @@ var (
 )
 
 func init() {
-	commands := [][]rune{[]rune("echo"), []rune("exit"), []rune("cd"), []rune("pwd"), []rune("type")}
+	commands := [][]rune{[]rune("echo "), []rune("exit "), []rune("cd "), []rune("pwd "), []rune("type ")}
 	myCompleter.Init(commands...)
 
 	var err error

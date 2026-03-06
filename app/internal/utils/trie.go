@@ -83,11 +83,9 @@ func (t *Trie) dfsFindAny(curr *node, path []rune, result *[][]rune) {
 		*result = append(*result, temp)
 	}
 
-	for i := 0; i < 26; i++ {
-		if curr.next[i] != nil {
-			// 向下递归，拼接当前字符
-			t.dfsFindAny(curr.next[i], append(path, rune('a'+i)), result)
-		}
+	for ch, nextNode := range curr.next {
+		// 向下递归，拼接当前字符
+		t.dfsFindAny(nextNode, append(path, ch), result)
 	}
 }
 
@@ -95,12 +93,12 @@ func (t *Trie) dfsFindAny(curr *node, path []rune, result *[][]rune) {
 type node struct {
 	// 标记位，标记单词结尾
 	end  bool
-	next [26]*node
+	next map[rune]*node
 }
 
 // newNode 初始化节点
 func newNode() *node {
-	return &node{end: false, next: [26]*node{}}
+	return &node{end: false, next: make(map[rune]*node)}
 }
 
 // isEnd 是否为终结位置
@@ -115,21 +113,13 @@ func (node *node) setEnd(end bool) {
 
 // findNext 寻找下一个节点，找不到时返回 nil
 func (node *node) findNext(ch rune) *node {
-	if ch < 'a' || ch > 'z' {
-		return nil
-	}
-	return node.next[ch-'a']
+	return node.next[ch]
 }
 
 // setNext 设置下一节点并返回
 func (node *node) setNext(ch rune) *node {
-	if ch < 'a' || ch > 'z' {
-		return nil
+	if _, exists := node.next[ch]; !exists {
+		node.next[ch] = newNode()
 	}
-
-	idx := ch - 'a'
-	if node.findNext(ch) == nil {
-		node.next[idx] = newNode()
-	}
-	return node.next[idx]
+	return node.next[ch]
 }
