@@ -19,8 +19,10 @@ var (
 )
 
 func init() {
-	commands := [][]rune{[]rune("echo "), []rune("exit "), []rune("cd "), []rune("pwd "), []rune("type ")}
-	myCompleter.Init(commands...)
+	commands := []string{"echo", "exit", "cd", "pwd", "type"}
+	pathFiles := utils.FindAllInPath()
+	commands = append(commands, pathFiles...)
+	myCompleter.Init(utils.StringsToRunes(commands)...)
 
 	var err error
 	rl, err = readline.NewEx(&readline.Config{

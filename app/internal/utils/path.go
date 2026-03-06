@@ -23,3 +23,9 @@ func FindFileInPath(base string) (string, bool) {
 	}
 	return "", false
 }
+
+// FindAllInPath 提取系统变量 Path 中的所有文件信息
+func FindAllInPath() []string {
+	// 获取 Path 并按照系统文件列表分隔符分割
+	return strings.Split(os.Getenv("PATH"), string(os.PathListSeparator))
+}

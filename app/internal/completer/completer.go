@@ -25,13 +25,16 @@ func (completer *Completer) Do(line []rune, pos int) (newLine [][]rune, length i
 	if pos > len(line) {
 		pos = len(line)
 	}
+	// 定位到需要补全的单词首位
 	start := pos
 	for start > 0 && line[start-1] != ' ' {
 		start--
 	}
+	// 提取前缀
 	prefix := line[start:pos]
 
 	matches, found := completer.trie.FindAllMatch(prefix)
+	// 失配情况
 	if !found || len(matches) == 0 {
 		fmt.Print("\x07")
 		return nil, 0
@@ -42,7 +45,9 @@ func (completer *Completer) Do(line []rune, pos int) (newLine [][]rune, length i
 		if len(m) < len(prefix) {
 			continue
 		}
-		suffix := m[len(prefix):]
+
+		// 补全的命令后添加空格
+		suffix := append(m[len(prefix):], ' ')
 		if len(suffix) == 0 {
 			continue
 		}
@@ -51,10 +56,12 @@ func (completer *Completer) Do(line []rune, pos int) (newLine [][]rune, length i
 	if len(suffixes) == 0 {
 		return nil, 0
 	}
+	// 只有一个补全项则直接返回
 	if len(suffixes) == 1 {
 		return [][]rune{suffixes[0]}, 0
 	}
 
+	// 有多个补全项的情况
 	common := make([]rune, 0)
 	for i := 0; ; i++ {
 		var ch rune

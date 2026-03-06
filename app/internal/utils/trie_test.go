@@ -2,19 +2,8 @@ package utils
 
 import (
 	"reflect"
-	"sort"
 	"testing"
 )
-
-// 辅助函数：将 [][]rune 转换为 []string 方便比较
-func runesToStrings(in [][]rune) []string {
-	res := make([]string, len(in))
-	for i, r := range in {
-		res[i] = string(r)
-	}
-	sort.Strings(res) // 排序以便稳定比较
-	return res
-}
 
 func TestTrie_FindAllMatch(t *testing.T) {
 	tests := []struct {
